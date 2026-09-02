@@ -1,0 +1,50 @@
+.file-upload {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1.5rem;
+  max-width: 900px;
+}
+
+.file-upload__left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 0 0 300px;
+}
+
+.file-upload__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.file-upload__text textarea {
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  resize: vertical;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.file-upload__label {
+  font-weight: 600;
+}
+
+.file-upload__error {
+  color: #dc2626;
+  font-size: 0.9rem;
+}
+
+.file-upload__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #f3f4f6;
+  border-radius: 6px;
+}

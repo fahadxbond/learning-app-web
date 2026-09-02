@@ -1,0 +1,29 @@
+.activity-selector {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--color-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.activity-selector label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--color-ink);
+}
+
+.activity-selector select {
+  max-width: 280px;
+  padding: 0.6rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.activity-selector__content {
+  margin-top: 1rem;
+}

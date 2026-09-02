@@ -1,0 +1,39 @@
+.file-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 420px;
+}
+
+.file-upload__label {
+  font-weight: 600;
+}
+
+.file-upload__error {
+  color: #dc2626;
+  font-size: 0.9rem;
+}
+
+.file-upload__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #f3f4f6;
+  border-radius: 6px;
+}
+
+
+.file-upload__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.file-upload__text textarea {
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+ 

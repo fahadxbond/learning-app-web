@@ -1,0 +1,98 @@
+.file-upload {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  max-width: 900px;
+}
+
+.file-upload__left {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  flex: 0 0 260px;
+  padding: 0 1.5rem 0 0;
+  border-right: 2px solid var(--color-error);
+  margin-right: 1.5rem;
+}
+
+.file-upload__label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--color-ink);
+}
+
+.file-upload__left input[type='file'] {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  padding: 0.6rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.file-upload__error {
+  color: var(--color-error);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.file-upload__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 4px;
+}
+
+.file-upload__info p {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--color-ink);
+  word-break: break-all;
+}
+
+.file-upload__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+}
+
+.file-upload__text label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--color-ink);
+}
+
+.file-upload__text textarea {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  padding: 1.25rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 4px;
+  resize: vertical;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 340px;
+  color: var(--color-ink);
+  background: repeating-linear-gradient(
+    var(--color-paper),
+    var(--color-paper) 1.7em,
+    #e8e5db 1.7em,
+    #e8e5db calc(1.7em + 1px)
+  );
+  background-attachment: local;
+}
+
+.file-upload__text textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(45, 93, 123, 0.15);
+}

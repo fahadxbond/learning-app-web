@@ -1,0 +1,10 @@
+.root-layout {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+.root-layout__header {
+  margin-bottom: 1.5rem;
+}
