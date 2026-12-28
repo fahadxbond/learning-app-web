@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router'
 import type { ActivityType, ActivityOption } from './types'
 
 const ACTIVITY_OPTIONS: ActivityOption[] = [
@@ -7,17 +8,16 @@ const ACTIVITY_OPTIONS: ActivityOption[] = [
   { value: 'drag-rearrange', label: 'Rearrange Words' },
 ]
 
-interface ActivityDropdownProps {
-  selectedActivity: ActivityType | null
-  onSelectActivity: (activity: ActivityType | null) => void
-}
+function ActivityDropdown() {
+  const navigate = useNavigate()
 
-function ActivityDropdown({ selectedActivity, onSelectActivity }: ActivityDropdownProps) {
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value as ActivityType
+    if (value) navigate(`/activity/${value}`)
+  }
+
   return (
-    <select
-      value={selectedActivity ?? ''}
-      onChange={(e) => onSelectActivity((e.target.value || null) as ActivityType | null)}
-    >
+    <select value="" onChange={handleChange}>
       <option value="">Choose an activity</option>
       {ACTIVITY_OPTIONS.map((opt) => (
         <option key={opt.value} value={opt.value}>
