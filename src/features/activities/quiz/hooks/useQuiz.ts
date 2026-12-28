@@ -1,30 +1,17 @@
-import { useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { generateQuiz } from '../services/quizApi'
-import type { MCQQuestion } from '../types'
 
 export function useQuiz() {
-  const [quiz, setQuiz] = useState<MCQQuestion[]>([])
-  const [isGenerating, setIsGenerating] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const mutation = useMutation({
+    mutationFn: generateQuiz,              // the function that calls the backend
+    onError: (err) => console.error(err),
+  })
 
-  const generate = async (text: string) => {
-    setError(null)
-    setIsGenerating(true)
-    try {
-      const result = await generateQuiz(text)
-      setQuiz(result.quiz)
-    } catch (err) {
-      console.error(err)
-      setError('Could not generate quiz from this text.')
-    } finally {
-      setIsGenerating(false)
-    }
+  return {
+    quiz: mutation.data?.quiz ?? [],       // the result; empty list until it arrives
+    isGenerating: mutation.isPending,      // true while the request is running
+    error: mutation.isError ? 'Could not generate quiz from this text.' : null,
+    generate: (text: string) => mutation.mutate(text),  // starts the request
+    clearQuiz: () => mutation.reset(),
   }
-
-  const clearQuiz = () => {
-    setQuiz([])
-    setError(null)
-  }
-
-  return { quiz, isGenerating, error, generate, clearQuiz }
 }

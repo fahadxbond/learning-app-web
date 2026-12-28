@@ -1,10 +1,9 @@
-import { useFileUploadContext } from '../providers/FileUploadProvider'
-import { FileUploadForm } from '../features/file-upload'
+import { FileUploadForm, useFileUpload } from '../features/file-upload'
 import ActivityDropdown from '../features/activities/ActivityDropdown'
 import RootLayout from '../layouts/RootLayout'
 
 function HomePage() {
-  const fileUpload = useFileUploadContext()
+  const fileUpload = useFileUpload()
 
   return (
     <RootLayout
