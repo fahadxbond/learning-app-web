@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../../../components/Button'
 import { useQuiz } from '../hooks/useQuiz'
+import { notify } from '../../../notifications'
 
 interface Props {
   text: string
@@ -17,6 +18,11 @@ function QuizPlaceholder({ text }: Props) {
 
   const handleSelect = (questionIndex: number, option: string) => {
     setSelectedAnswers((prev) => ({ ...prev, [questionIndex]: option }))
+    if (option === quiz[questionIndex].correct_answer) {
+      notify.success('Correct answer! 🎉')
+    } else {
+      notify.error('Wrong answer. The correct answer is highlighted in green.')
+    }
   }
 
   return (
