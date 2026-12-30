@@ -19,7 +19,14 @@ body {
   margin: 0;
 }
 
+.app-shell {
+  display: flex;
+  position: relative;
+}
+
 .root-layout {
+  flex: 1;
+  min-width: 0;
   max-width: 1000px;
   margin: 0 auto;
   padding: 3rem 2rem;
@@ -48,6 +55,11 @@ body {
   margin-bottom: 2rem;
 }
 
+/* Space under the header line on pages without the activity dropdown */
+.root-layout__header + main {
+  margin-top: 2rem;
+}
+
 .root-layout__nav {
   display: flex;
   justify-content: flex-end;
@@ -64,4 +76,27 @@ body {
   border: 1.5px solid var(--color-ink);
   border-radius: 4px;
   background: #fff;
+}
+
+.page-title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  color: var(--color-ink);
+}
+
+@media (max-width: 800px) {
+  .root-layout {
+    padding: 0.9rem 1.25rem 2rem;
+  }
+
+  .root-layout__header {
+    /* Leaves room for the menu button; the line still runs the full width */
+    padding-left: 2.75rem;
+  }
+
+  .root-layout__header h1 {
+    font-size: 1.5rem;
+  }
 }

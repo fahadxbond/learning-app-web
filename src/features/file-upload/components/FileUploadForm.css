@@ -96,3 +96,21 @@
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px rgba(45, 93, 123, 0.15);
 }
+
+@media (max-width: 800px) {
+  .file-upload {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .file-upload__left {
+    flex: none;
+    margin-right: 0;
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .file-upload__left input[type='file'] {
+    width: 100%;
+  }
+}
