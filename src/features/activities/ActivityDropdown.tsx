@@ -13,7 +13,7 @@ function ActivityDropdown() {
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value as ActivityType
-    if (value) navigate(`/activity/${value}`)
+    if (value) navigate(`/activities/${value}`)
   }
 
   return (

@@ -2,7 +2,7 @@ import { FileUploadForm, useFileUpload } from '../features/file-upload'
 import ActivityDropdown from '../features/activities/ActivityDropdown'
 import RootLayout from '../layouts/RootLayout'
 
-function HomePage() {
+function ActivitiesPage() {
   const fileUpload = useFileUpload()
 
   return (
@@ -15,4 +15,4 @@ function HomePage() {
   )
 }
 
-export default HomePage
+export default ActivitiesPage

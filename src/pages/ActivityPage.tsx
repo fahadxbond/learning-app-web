@@ -11,13 +11,13 @@ function ActivityPage() {
   const extractedText = useFileUploadStore((s) => s.extractedText)
 
   if (!extractedText || !activityType) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/activities" replace />
   }
 
   return (
     <RootLayout>
       <div className="activity-page">
-        <Button variant="secondary" onClick={() => navigate('/')}>
+        <Button variant="secondary" onClick={() => navigate('/activities')}>
           ← Back to chapter
         </Button>
         <ActivityContent selectedActivity={activityType} extractedText={extractedText} />

@@ -19,7 +19,15 @@ body {
   margin: 0;
 }
 
+/* sidebar on the left, page on the right */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
 .root-layout {
+  flex: 1;
+  min-width: 0;          /* lets wide content shrink instead of pushing the page sideways */
   max-width: 1000px;
   margin: 0 auto;
   padding: 3rem 2rem;
@@ -39,6 +47,13 @@ body {
   margin: 0;
   color: var(--color-ink);
   letter-spacing: -0.01em;
+}
+
+/* shared heading for pages like Users and Settings */
+.page-title {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  margin: 2rem 0 0.5rem;
 }
 
 .root-layout p {

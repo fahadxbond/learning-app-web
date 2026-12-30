@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { Notification, NotificationType, NotifyOptions } from '../types'
 import { playBeep } from '../services/sound'
+import { useSettingsStore } from '../../settings'
 
 interface NotificationState {
   notifications: Notification[]
@@ -16,7 +17,8 @@ export const useNotificationStore = create<NotificationState>()((set, get) => ({
   show: (type, message, { duration = 3000, sound = true } = {}) => {
     const id = nextId++
     set((state) => ({ notifications: [...state.notifications, { id, type, message }] }))
-    if (sound) playBeep(type)
+    // beep only if this call wants sound AND the user hasn't turned sound off in Settings
+    if (sound && useSettingsStore.getState().soundEnabled) playBeep(type)
     if (duration > 0) setTimeout(() => get().dismiss(id), duration)
   },
 
