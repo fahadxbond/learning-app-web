@@ -8,3 +8,14 @@ export interface MatchPair {
 export interface MatchResponse {
   pairs: MatchPair[]
 }
+
+// These must match learning-app-backend/schemas/picture_match_schemas.py
+
+export interface PictureMatchPair {
+  label: string  // correct name of the picture, e.g. "Doctor"
+  box: [number, number, number, number]  // [ymin, xmin, ymax, xmax], each 0-1000
+}
+
+export interface PictureMatchResponse {
+  pairs: PictureMatchPair[]
+}

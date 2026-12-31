@@ -57,7 +57,7 @@ export function useFileUpload() {
   }
 
   const error =
-    validationError ?? (extractMutation.isError ? 'Could not extract text from this file.' : null)
+    validationError ?? extractMutation.error?.message ?? null  // the backend's own message
 
   return {
     fileInfo,

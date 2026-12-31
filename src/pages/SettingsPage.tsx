@@ -1,4 +1,3 @@
-import RootLayout from '../layouts/RootLayout'
 import { Button } from '../components/Button'
 import { useSettingsStore } from '../features/settings'
 import { notify } from '../features/notifications'
@@ -9,7 +8,7 @@ function SettingsPage() {
   const setSoundEnabled = useSettingsStore((s) => s.setSoundEnabled)
 
   return (
-    <RootLayout>
+    <>
       <h2 className="page-title">Settings</h2>
 
       <section className="settings__row">
@@ -32,7 +31,7 @@ function SettingsPage() {
       <Button variant="secondary" onClick={() => notify.success('This is a test notification')}>
         Test notification
       </Button>
-    </RootLayout>
+    </>
   )
 }
 

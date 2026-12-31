@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../../../../components/Button'
 import { notify } from '../../../notifications'
+import { useFileUploadStore } from '../../../file-upload'
 import { useMatch } from '../hooks/useMatch'
+import { usePictureMatch } from '../hooks/usePictureMatch'
+import { cropPictures } from '../utils/cropPictures'
+import type { MatchPair } from '../types'
 import './MatchPlaceholder.css'
 
 interface Props {
@@ -24,7 +28,45 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 function MatchPlaceholder({ text }: Props) {
-  const { pairs, isGenerating, error, generate } = useMatch()
+  // ---- Picture mode: only possible when the uploaded file is an image ----
+  const uploadedFile = useFileUploadStore((s) => s.fileInfo?.file)
+  const hasImage = !!uploadedFile?.type.startsWith('image/')
+  const [wantPictures, setWantPictures] = useState(true)   // the checkbox; starts checked
+  const pictureMode = hasImage && wantPictures
+
+  const textMatch = useMatch()
+  const pictureMatch = usePictureMatch()
+  const { isGenerating, error } = pictureMode ? pictureMatch : textMatch
+
+  // The game works with { left, right }. In picture mode both sides are the label:
+  // the left box shows the label's PICTURE, the right box shows the label's TEXT.
+  const pictureMatchPairs = pictureMatch.pairs
+  const pairs: MatchPair[] = useMemo(
+    () =>
+      pictureMode
+        ? pictureMatchPairs.map((p) => ({ left: p.label, right: p.label }))
+        : textMatch.pairs,
+    [pictureMode, pictureMatchPairs, textMatch.pairs],
+  )
+
+  // label → cropped picture (data URL). Filled after picture pairs arrive.
+  const [crops, setCrops] = useState<Record<string, string>>({})
+  useEffect(() => {
+    if (!uploadedFile || pictureMatchPairs.length === 0) return
+    let cancelled = false   // ignore the result if new pairs arrive before cropping finishes
+    cropPictures(uploadedFile, pictureMatchPairs.map((p) => p.box))
+      .then((images) => {
+        if (cancelled) return
+        const next: Record<string, string> = {}
+        pictureMatchPairs.forEach((p, i) => { next[p.label] = images[i] })
+        setCrops(next)
+      })
+      .catch((err) => {
+        console.error(err)
+        notify.error('Could not cut the pictures out of this image.')
+      })
+    return () => { cancelled = true }
+  }, [uploadedFile, pictureMatchPairs])
 
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null)  // left item waiting for a match
   const [answers, setAnswers] = useState<Record<string, string>>({})      // left → the right item the student picked
@@ -85,7 +127,13 @@ function MatchPlaceholder({ text }: Props) {
   }
 
   const handleGenerate = () => {
-    generate(text)
+    if (pictureMode && uploadedFile) pictureMatch.generate(uploadedFile)
+    else textMatch.generate(text)
+    resetBoard()
+  }
+
+  const handlePictureToggle = (checked: boolean) => {
+    setWantPictures(checked)
     resetBoard()
   }
 
@@ -124,9 +172,22 @@ function MatchPlaceholder({ text }: Props) {
       <h3>Match the Following</h3>
 
       {pairs.length === 0 && (
-        <Button onClick={handleGenerate} disabled={isGenerating || !text}>
-          {isGenerating ? 'Generating pairs...' : 'Generate Match the Following'}
-        </Button>
+        <>
+          <label className={`match__picture-option${hasImage ? '' : ' match__picture-option--disabled'}`}>
+            <input
+              type="checkbox"
+              checked={pictureMode}
+              disabled={!hasImage || isGenerating}
+              onChange={(e) => handlePictureToggle(e.target.checked)}
+            />
+            Use pictures from my uploaded image
+            {!hasImage && <span className="match__hint"> (upload an image to use pictures)</span>}
+          </label>
+
+          <Button onClick={handleGenerate} disabled={isGenerating || (!pictureMode && !text)}>
+            {isGenerating ? 'Generating pairs...' : 'Generate Match the Following'}
+          </Button>
+        </>
       )}
 
       {error && <p style={{ color: 'red' }}>{error}</p>}
@@ -185,7 +246,7 @@ function MatchPlaceholder({ text }: Props) {
             <div className="match__column">
               {pairs.map((p) => {
                 const isAnswered = p.left in answers
-                let className = 'match__item'
+                let className = pictureMode ? 'match__item match__item--picture' : 'match__item'
                 if (isAnswered) className += isCorrect(p.left) ? ' match__item--matched' : ' match__item--wrong'
                 else if (selectedLeft === p.left) className += ' match__item--selected'
 
@@ -197,7 +258,14 @@ function MatchPlaceholder({ text }: Props) {
                     onClick={() => handleLeftClick(p.left)}
                     disabled={isAnswered}
                   >
-                    {p.left}
+                    {!pictureMode ? (
+                      p.left
+                    ) : crops[p.left] ? (
+                      // alt must NOT say the label, or screen readers would give the answer away
+                      <img src={crops[p.left]} alt="Picture to match" />
+                    ) : (
+                      'Loading picture...'
+                    )}
                   </button>
                 )
               })}
@@ -207,7 +275,8 @@ function MatchPlaceholder({ text }: Props) {
               {shuffledRights.map((right) => {
                 const pickedBy = answeredLefts.find((left) => answers[left] === right)
                 const isUsed = usedRights.includes(right)
-                let className = 'match__item'
+                // in picture mode, same height as the picture boxes so the rows line up
+                let className = pictureMode ? 'match__item match__item--tall' : 'match__item'
                 if (pickedBy) className += isCorrect(pickedBy) ? ' match__item--matched' : ' match__item--wrong'
 
                 return (

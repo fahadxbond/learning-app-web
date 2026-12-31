@@ -44,18 +44,18 @@ function FileUploadForm({
         {isExtracting && <p>Extracting text...</p>}
       </div>
 
-      {extractedText !== null && (
-        <div className="file-upload__text">
-          <label htmlFor="extracted-text">Extracted text (editable)</label>
-          <textarea
-            id="extracted-text"
-            value={extractedText}
-            onChange={handleTextChange}
-            rows={14}
-            spellCheck={false}
-          />
-        </div>
-      )}
+      {/* Always shown, so students can type or paste text without uploading a file */}
+      <div className="file-upload__text">
+        <label htmlFor="extracted-text">Chapter text</label>
+        <textarea
+          id="extracted-text"
+          value={extractedText ?? ''}
+          onChange={handleTextChange}
+          placeholder="Upload a file, or type / paste your text here"
+          rows={14}
+          spellCheck={false}
+        />
+      </div>
     </div>
   )
 }

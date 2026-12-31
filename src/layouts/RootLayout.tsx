@@ -1,12 +1,9 @@
-import type { ReactNode } from 'react'
+import { Outlet } from 'react-router'
 import Sidebar from './Sidebar'
 
-interface RootLayoutProps {
-  children: ReactNode
-  nav?: ReactNode
-}
-
-function RootLayout({ children, nav }: RootLayoutProps) {
+// Used as a layout route in App.tsx: every route inside it gets the sidebar and header.
+// <Outlet /> is where React Router puts the current page.
+function RootLayout() {
   return (
     <div className="app-shell">
       <Sidebar />
@@ -14,8 +11,9 @@ function RootLayout({ children, nav }: RootLayoutProps) {
         <header className="root-layout__header">
           <h1>Learning App</h1>
         </header>
-        {nav && <nav className="root-layout__nav">{nav}</nav>}
-        <main>{children}</main>
+        <main>
+          <Outlet />
+        </main>
       </div>
     </div>
   )

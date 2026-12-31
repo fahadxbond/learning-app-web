@@ -1,4 +1,3 @@
-import RootLayout from '../layouts/RootLayout'
 import type { User } from '../features/auth/types'
 import './UsersPage.css'
 
@@ -13,7 +12,7 @@ function UsersPage() {
   const users = SAMPLE_USERS
 
   return (
-    <RootLayout>
+    <>
       <h2 className="page-title">Users</h2>
       <p>Sample data. This list will load from the backend once login is connected.</p>
 
@@ -39,7 +38,7 @@ function UsersPage() {
           </tbody>
         </table>
       )}
-    </RootLayout>
+    </>
   )
 }
 

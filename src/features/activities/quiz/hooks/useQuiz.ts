@@ -10,7 +10,7 @@ export function useQuiz() {
   return {
     quiz: mutation.data?.quiz ?? [],       // the result; empty list until it arrives
     isGenerating: mutation.isPending,      // true while the request is running
-    error: mutation.isError ? 'Could not generate quiz from this text.' : null,
+    error: mutation.error?.message ?? null,  // the backend's own message
     generate: (text: string) => mutation.mutate(text),  // starts the request
     clearQuiz: () => mutation.reset(),
   }

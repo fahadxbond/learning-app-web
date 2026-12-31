@@ -87,3 +87,43 @@
   25% { transform: translateX(-4px); }
   75% { transform: translateX(4px); }
 }
+
+/* ---- Picture mode ---- */
+.match__picture-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  cursor: pointer;
+}
+
+.match__picture-option--disabled {
+  color: #9ca3af;
+  cursor: default;
+}
+
+.match__hint {
+  font-size: 0.85rem;
+}
+
+/* Picture mode: left AND right boxes share one fixed height, so row 1 lines up with row 1 */
+.match__item--picture,
+.match__item--tall {
+  height: 150px;
+  display: flex;
+  align-items: center;          /* centre the content vertically */
+}
+
+/* a left box that shows a cropped picture instead of text */
+.match__item--picture {
+  justify-content: center;
+  padding: 0.4rem;
+}
+
+.match__item--picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;             /* fit inside the 150px box */
+  object-fit: contain;          /* keep the picture's shape, never stretch */
+  border-radius: 4px;
+}
