@@ -20,7 +20,9 @@
 }
 
 .sidebar__link {
-  display: block;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   padding: 0.7rem 1rem;
   border-radius: 6px;
   color: var(--color-ink);
@@ -33,9 +35,58 @@
   background: #e2e8f0;
 }
 
+/* items inside a group, e.g. Maths under Learning */
+.sidebar__sublist {
+  margin-top: 0.4rem;
+  margin-left: 1rem;
+}
+
+/* a group you are inside (e.g. Learning while on the Maths page) */
+.sidebar__link--group-open,
+.sidebar__link--group-open:hover {
+  background: #e2e8f0;
+  font-weight: 600;
+}
+
 /* the page you are on */
 .sidebar__link--active,
 .sidebar__link--active:hover {
   background: var(--color-accent);
   color: #fff;
+}
+
+/* Phones and narrow windows: the sidebar becomes a scrolling menu bar across the top
+   (from the maths tutor design, rule 9: the same layout works on phone and computer). */
+@media (max-width: 780px) {
+  .sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0.5rem 0.75rem;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .sidebar__list {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .sidebar__list > li {
+    display: flex;
+    flex: none;
+    gap: 0.4rem;
+  }
+
+  .sidebar__sublist {
+    margin: 0;
+  }
+
+  .sidebar__link {
+    white-space: nowrap;
+  }
+
+  .sidebar__link svg {
+    display: none;   /* the group's arrow: its items sit right next to it */
+  }
 }

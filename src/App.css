@@ -80,3 +80,14 @@ body {
   border-radius: 4px;
   background: #fff;
 }
+
+/* Phones: menu bar on top (see Sidebar.css), page below with smaller padding */
+@media (max-width: 780px) {
+  .app-shell {
+    flex-direction: column;
+  }
+  .root-layout {
+    width: 100%;
+    padding: 1.5rem 1rem;
+  }
+}
