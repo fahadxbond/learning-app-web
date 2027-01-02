@@ -612,3 +612,20 @@
   margin-top: 24px;
   font-size: 0.875rem;
 }
+
+.practice-parts__side {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.practice-clue-panel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--color-highlight);
+}
+
+.practice-clue {
+  white-space: nowrap;
+  margin-left: auto;
+}

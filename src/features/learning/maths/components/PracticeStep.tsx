@@ -9,7 +9,6 @@ import MathLine from './MathLine'
 //  - Clue opens only after one wrong action. It shows the operator and an empty box on each side.
 //  - Each part is checked on its own: green ✓ or red ✗. What the student typed is never cleared.
 
-const ACTION_KEYS = ['+', '−', '×', '÷']
 const RESULT_KEYS = ['x', '=']
 
 function Tick({ ok, label }: { ok: boolean; label: string }) {
@@ -43,10 +42,33 @@ function Keys({ keys, onPress }: { keys: string[]; onPress: (key: string) => voi
   )
 }
 
+// What the student wrote, split at "=", with each side marked ✓ or ✗ from the check.
+// Shown on the Action row (e.g. "9x + 17 − 17 = 89 − 7") and the Result row.
+// Shows nothing unless the check marked each side.
+function SideMarks({ typed, check }: { typed: string; check: CheckResponse | null }) {
+  const sides = typed.split('=')
+  if (!check || check.correct || check.left_correct === null || check.right_correct === null || sides.length !== 2) {
+    return null
+  }
+  const marks = [check.left_correct, check.right_correct]
+  return (
+    <div className="maths-line practice-parts">
+      {sides.map((side, i) => (
+        <span key={i} className="practice-parts__side">
+          {i === 1 && <span>=</span>}
+          <span className={`practice-part ${marks[i] ? 'is-right' : 'is-wrong'}`}>
+            {side.trim()} {marks[i] ? '✓' : '✗'}
+          </span>
+        </span>
+      ))}
+    </div>
+  )
+}
+
 function PracticeStep({ step, number, onDone }: { step: PracticeStepData; number: number; onDone: () => void }) {
   // Action row
   const [action, setAction] = useState('')
-  const [actionMessage, setActionMessage] = useState<string | null>(null)
+  const [actionCheck, setActionCheck] = useState<CheckResponse | null>(null)
   const [triedOnce, setTriedOnce] = useState(false)
   const [clueOpen, setClueOpen] = useState(false)
   const [left, setLeft] = useState('')
@@ -80,10 +102,10 @@ function PracticeStep({ step, number, onDone }: { step: PracticeStepData; number
       const response = await checkAction({ ...equation, action })
       if (response.correct) {
         setActionDone(true)
-        setActionMessage(null)
+        setActionCheck(null)
       } else {
         setTriedOnce(true)
-        setActionMessage(response.message)
+        setActionCheck(response)
       }
     })
   }
@@ -110,11 +132,6 @@ function PracticeStep({ step, number, onDone }: { step: PracticeStepData; number
     if (event.key === 'Enter') submit()
   }
 
-  // The student's result split at "=", so each side can show its own ✓ / ✗
-  const resultSides = result.split('=')
-  const showResultParts =
-    resultCheck && !resultCheck.correct && resultCheck.left_correct !== null && resultSides.length === 2
-
   return (
     <StepCard label={`Step ${number}`} title="Your turn">
       <StepRow label="Equation">
@@ -127,7 +144,7 @@ function PracticeStep({ step, number, onDone }: { step: PracticeStepData; number
             <MathLine line={`${step.lhs} [${move}] = ${step.rhs} [${move}]`} />
             <CorrectBadge />
           </div>
-        ) : !clueOpen ? (
+        ) : (
           <>
             <label htmlFor={`action-${number}`} className="practice-label">What will you do to both sides?</label>
             <div className="practice-input-row">
@@ -138,7 +155,7 @@ function PracticeStep({ step, number, onDone }: { step: PracticeStepData; number
                 autoComplete="off"
                 placeholder="e.g. + 2"
                 value={action}
-                onChange={(e) => { setAction(e.target.value); setActionMessage(null) }}
+                onChange={(e) => { setAction(e.target.value); setActionCheck(null) }}
                 onKeyDown={onEnter(submitAction)}
               />
               <button type="button" className="maths-btn maths-btn--primary practice-check" onClick={submitAction} disabled={busy}>
@@ -146,59 +163,63 @@ function PracticeStep({ step, number, onDone }: { step: PracticeStepData; number
               </button>
             </div>
             <div className="practice-tools">
-              <Keys keys={ACTION_KEYS} onPress={(key) => { setAction((a) => a + key); setActionMessage(null) }} />
               <button
                 type="button"
                 className={`practice-clue${triedOnce ? ' is-ready' : ''}`}
-                onClick={() => setClueOpen(true)}
+                onClick={() => setClueOpen((open) => !open)}
                 disabled={!triedOnce}
+                aria-expanded={clueOpen}
                 title={triedOnce ? undefined : 'Try once by yourself first'}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z" />
                 </svg>
-                Clue
+                {clueOpen ? 'Hide clue' : 'Clue'}
               </button>
             </div>
-            <div aria-live="polite">{actionMessage && <p className="maths-error">{actionMessage}</p>}</div>
-          </>
-        ) : (
-          <>
-            <div className="maths-line">
-              <span>{step.lhs}</span>
-              <span className="practice-box-wrap">
-                {step.operation.op}
-                <input
-                  className={`practice-box${boxes?.left_correct === true ? ' is-right' : boxes?.left_correct === false ? ' is-wrong' : ''}`}
-                  aria-label="Number for the left side"
-                  autoComplete="off"
-                  value={left}
-                  onChange={(e) => setLeft(e.target.value)}
-                  onKeyDown={onEnter(submitBoxes)}
-                />
-                {boxes?.left_correct != null && <Tick ok={boxes.left_correct} label="Left box" />}
-              </span>
-              <span>= {step.rhs}</span>
-              <span className="practice-box-wrap">
-                {step.operation.op}
-                <input
-                  className={`practice-box${boxes?.right_correct === true ? ' is-right' : boxes?.right_correct === false ? ' is-wrong' : ''}`}
-                  aria-label="Number for the right side"
-                  autoComplete="off"
-                  value={right}
-                  onChange={(e) => setRight(e.target.value)}
-                  onKeyDown={onEnter(submitBoxes)}
-                />
-                {boxes?.right_correct != null && <Tick ok={boxes.right_correct} label="Right box" />}
-              </span>
-              <button type="button" className="maths-btn maths-btn--primary practice-check" onClick={submitBoxes} disabled={busy}>
-                Check
-              </button>
+            <div aria-live="polite">
+              <SideMarks typed={action} check={actionCheck} />
+              {actionCheck?.message && <p className="maths-error">{actionCheck.message}</p>}
             </div>
-            <p className="practice-clue-text">
-              <b>Clue:</b> {step.clue} Type the same {/[a-z]/i.test(step.operation.number) ? 'term' : 'number'} in both boxes.
-            </p>
-            <div aria-live="polite">{boxes?.message && <p className="maths-error">{boxes.message}</p>}</div>
+            {clueOpen && (
+              <div className="practice-clue-panel">
+                <div className="maths-line">
+                  <span>{step.lhs}</span>
+                  <span className="practice-box-wrap">
+                    {step.operation.op}
+                    <input
+                      className={`practice-box${boxes?.left_correct === true ? ' is-right' : boxes?.left_correct === false ? ' is-wrong' : ''}`}
+                      aria-label="Number for the left side"
+                      autoComplete="off"
+                      value={left}
+                      onChange={(e) => setLeft(e.target.value)}
+                      onKeyDown={onEnter(submitBoxes)}
+                    />
+                    {boxes?.left_correct != null && <Tick ok={boxes.left_correct} label="Left box" />}
+                  </span>
+                  <span>= {step.rhs}</span>
+                  <span className="practice-box-wrap">
+                    {step.operation.op}
+                    <input
+                      className={`practice-box${boxes?.right_correct === true ? ' is-right' : boxes?.right_correct === false ? ' is-wrong' : ''}`}
+                      aria-label="Number for the right side"
+                      autoComplete="off"
+                      value={right}
+                      onChange={(e) => setRight(e.target.value)}
+                      onKeyDown={onEnter(submitBoxes)}
+                    />
+                    {boxes?.right_correct != null && <Tick ok={boxes.right_correct} label="Right box" />}
+                  </span>
+                  <button type="button" className="maths-btn maths-btn--primary practice-check" onClick={submitBoxes} disabled={busy}>
+                    Check
+                  </button>
+                </div>
+                <p className="practice-clue-text">
+                  <b>Clue:</b> {step.clue} Type the same {/[a-z]/i.test(step.operation.number) ? 'term' : 'number'} in both boxes.
+                </p>
+                <div aria-live="polite">{boxes?.message && <p className="maths-error">{boxes.message}</p>}</div>
+              </div>
+            )}
           </>
         )}
       </StepRow>
@@ -228,17 +249,7 @@ function PracticeStep({ step, number, onDone }: { step: PracticeStepData; number
               <Keys keys={RESULT_KEYS} onPress={(key) => { setResult((r) => r + key); setResultCheck(null) }} />
             </div>
             <div aria-live="polite">
-              {showResultParts && (
-                <div className="maths-line practice-parts">
-                  <span className={`practice-part ${resultCheck.left_correct ? 'is-right' : 'is-wrong'}`}>
-                    {resultSides[0].trim()} {resultCheck.left_correct ? '✓' : '✗'}
-                  </span>
-                  <span>=</span>
-                  <span className={`practice-part ${resultCheck.right_correct ? 'is-right' : 'is-wrong'}`}>
-                    {resultSides[1].trim()} {resultCheck.right_correct ? '✓' : '✗'}
-                  </span>
-                </div>
-              )}
+              <SideMarks typed={result} check={resultCheck} />
               {resultCheck && !resultCheck.correct && resultCheck.message && (
                 <p className="maths-error">{resultCheck.message}</p>
               )}
